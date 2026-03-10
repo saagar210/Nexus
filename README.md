@@ -198,7 +198,7 @@ If you want to explore the project locally, the best path is:
 
 1. install dependencies with `pnpm install`
 2. run the app with `pnpm start`
-3. validate changes with `.codex/scripts/run_verify_commands.sh`
+3. validate changes with `bash .codex/scripts/run_verify_commands.sh`
 
 The repository also includes branch, commit, secret-scan, and performance guardrails to keep changes disciplined as the app moves toward a fuller release.
 
