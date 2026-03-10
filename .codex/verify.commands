@@ -1,4 +1,7 @@
 # codex-os-managed
 pnpm git:guard:all
+pnpm typecheck
+pnpm test
+pnpm test:e2e:smoke
 pnpm perf:build
 pnpm perf:assets
