@@ -63,6 +63,10 @@ import { validateIpcArgs } from "@shared/ipc-validators";
 
 if (started) app.quit();
 
+if (process.env.E2E_DISABLE_SANDBOX === "1" && process.platform === "linux") {
+  app.commandLine.appendSwitch("no-sandbox");
+}
+
 let mainWindow: BrowserWindow | null = null;
 
 function getRendererTrustOptions(): RendererTrustOptions {

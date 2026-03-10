@@ -5,6 +5,8 @@ const { request: httpRequest } = require("undici");
 
 const repoRoot = path.resolve(__dirname, "../..");
 const mainEntry = path.join(repoRoot, ".vite", "build", "index.js");
+const shouldDisableSandbox =
+  process.platform === "linux" && process.env.CI === "true";
 
 test("desktop critical path smoke", async () => {
   const app = await electron.launch({
@@ -12,6 +14,7 @@ test("desktop critical path smoke", async () => {
     cwd: repoRoot,
     env: {
       ...process.env,
+      E2E_DISABLE_SANDBOX: shouldDisableSandbox ? "1" : "0",
       NODE_ENV: "test",
     },
   });
