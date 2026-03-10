@@ -7,7 +7,7 @@ const mockServerStore = useMockServerStore()
 const portInput = ref<HTMLInputElement | null>(null)
 
 onMounted(() => {
-  void mockServerStore.fetchState()
+  mockServerStore.fetchState().catch(() => undefined)
 })
 
 function focusPrimaryInput(): void {

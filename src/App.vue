@@ -58,7 +58,7 @@ useShortcuts([
         window.api.invoke('http:cancel')
       }
       if (protocolStore.mode === 'websocket' && webSocketStore.status === 'connected') {
-        void webSocketStore.disconnect()
+        webSocketStore.disconnect().catch(() => undefined)
       }
     },
     description: 'Cancel in-flight request',

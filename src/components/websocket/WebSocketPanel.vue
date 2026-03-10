@@ -18,7 +18,7 @@ const statusClass = computed(() => {
 })
 
 onMounted(() => {
-  void webSocketStore.fetchState()
+  webSocketStore.fetchState().catch(() => undefined)
 })
 
 async function connect(): Promise<void> {
