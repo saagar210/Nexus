@@ -7,10 +7,13 @@ const repoRoot = path.resolve(__dirname, "../..");
 const mainEntry = path.join(repoRoot, ".vite", "build", "index.js");
 const shouldDisableSandbox =
   process.platform === "linux" && process.env.CI === "true";
+const launchArgs = shouldDisableSandbox
+  ? ["--no-sandbox", mainEntry]
+  : [mainEntry];
 
 test("desktop critical path smoke", async () => {
   const app = await electron.launch({
-    args: [mainEntry],
+    args: launchArgs,
     cwd: repoRoot,
     env: {
       ...process.env,
