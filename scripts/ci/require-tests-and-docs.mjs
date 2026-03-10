@@ -1,10 +1,16 @@
 import { execFileSync } from "node:child_process";
 
+const gitBinary = "/usr/bin/git";
+
 const defaultBaseRef = (() => {
   try {
-    return execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD"], {
-      encoding: "utf8",
-    })
+    return execFileSync(
+      gitBinary,
+      ["symbolic-ref", "refs/remotes/origin/HEAD"],
+      {
+        encoding: "utf8",
+      },
+    )
       .trim()
       .replace("refs/remotes/", "");
   } catch {
@@ -15,9 +21,13 @@ const defaultBaseRef = (() => {
 const baseRef = process.env.GITHUB_BASE_REF
   ? `origin/${process.env.GITHUB_BASE_REF}`
   : defaultBaseRef;
-const diff = execFileSync("git", ["diff", "--name-only", `${baseRef}...HEAD`], {
-  encoding: "utf8",
-})
+const diff = execFileSync(
+  gitBinary,
+  ["diff", "--name-only", `${baseRef}...HEAD`],
+  {
+    encoding: "utf8",
+  },
+)
   .split("\n")
   .map((line) => line.trim())
   .filter(Boolean);

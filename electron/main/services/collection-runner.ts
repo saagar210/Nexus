@@ -8,59 +8,92 @@ import { listRequests } from "../database/queries/requests";
 import { getResolvedVariables } from "../database/queries/environments";
 import { executeRequest } from "../ipc/http-client";
 
-function buildRequestFromSaved(
-  saved: SavedRequest,
-  variables: Record<string, string>,
-): HttpRequest {
+function getAuthHeaders(saved: SavedRequest): Record<string, string> {
+  if (saved.authType === "basic") {
+    const username = saved.authConfig?.username ?? "";
+    const password = saved.authConfig?.password ?? "";
+
+    return {
+      Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`,
+    };
+  }
+
+  if (saved.authType === "bearer") {
+    const token = saved.authConfig?.token ?? "";
+
+    return {
+      Authorization: `Bearer ${token}`,
+    };
+  }
+
+  return {};
+}
+
+function getContentType(bodyType: SavedRequest["bodyType"]): string | null {
+  if (bodyType === "json" || bodyType === "graphql") {
+    return "application/json";
+  }
+
+  if (bodyType === "form-urlencoded") {
+    return "application/x-www-form-urlencoded";
+  }
+
+  return null;
+}
+
+function buildHeaders(saved: SavedRequest): Record<string, string> {
   const mergedHeaders: Record<string, string> = {};
+
   for (const header of saved.headers) {
     if (header.enabled && header.key.trim()) {
       mergedHeaders[header.key] = header.value;
     }
   }
 
-  if (saved.authType === "basic") {
-    const username = saved.authConfig?.username ?? "";
-    const password = saved.authConfig?.password ?? "";
-    mergedHeaders.Authorization = `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`;
-  } else if (saved.authType === "bearer") {
-    const token = saved.authConfig?.token ?? "";
-    mergedHeaders.Authorization = `Bearer ${token}`;
+  Object.assign(mergedHeaders, getAuthHeaders(saved));
+
+  const contentType = getContentType(saved.bodyType);
+  if (contentType && !mergedHeaders["Content-Type"]) {
+    mergedHeaders["Content-Type"] = contentType;
   }
 
-  if (saved.bodyType === "json" && !mergedHeaders["Content-Type"]) {
-    mergedHeaders["Content-Type"] = "application/json";
-  } else if (
-    saved.bodyType === "form-urlencoded" &&
-    !mergedHeaders["Content-Type"]
-  ) {
-    mergedHeaders["Content-Type"] = "application/x-www-form-urlencoded";
-  } else if (saved.bodyType === "graphql" && !mergedHeaders["Content-Type"]) {
-    mergedHeaders["Content-Type"] = "application/json";
-  }
+  return mergedHeaders;
+}
 
-  let url = saved.url;
+function buildQueryString(saved: SavedRequest): string {
   const enabledParams = saved.queryParams.filter(
     (param) => param.enabled && param.key.trim(),
   );
-  if (enabledParams.length > 0) {
-    try {
-      const urlObj = new URL(url);
-      for (const param of enabledParams) {
-        urlObj.searchParams.set(param.key, param.value);
-      }
-      url = urlObj.toString();
-    } catch {
-      const query = enabledParams
-        .map(
-          (param) =>
-            `${encodeURIComponent(param.key)}=${encodeURIComponent(param.value)}`,
-        )
-        .join("&");
-      url += (url.includes("?") ? "&" : "?") + query;
-    }
+
+  return enabledParams
+    .map(
+      (param) =>
+        `${encodeURIComponent(param.key)}=${encodeURIComponent(param.value)}`,
+    )
+    .join("&");
+}
+
+function buildUrl(saved: SavedRequest): string {
+  const query = buildQueryString(saved);
+  if (!query) {
+    return saved.url;
   }
 
+  try {
+    const urlObj = new URL(saved.url);
+    for (const [key, value] of new URLSearchParams(query).entries()) {
+      urlObj.searchParams.set(key, value);
+    }
+    return urlObj.toString();
+  } catch {
+    return `${saved.url}${saved.url.includes("?") ? "&" : "?"}${query}`;
+  }
+}
+
+function buildRequestFromSaved(
+  saved: SavedRequest,
+  variables: Record<string, string>,
+): HttpRequest {
   let body: string | undefined;
   if (saved.bodyType && saved.bodyType !== "none") {
     body = saved.bodyContent ?? undefined;
@@ -68,8 +101,8 @@ function buildRequestFromSaved(
 
   return {
     method: saved.method,
-    url,
-    headers: mergedHeaders,
+    url: buildUrl(saved),
+    headers: buildHeaders(saved),
     body,
     variables,
   };
