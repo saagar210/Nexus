@@ -1,8 +1,8 @@
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 
 const defaultBaseRef = (() => {
   try {
-    return execSync("git symbolic-ref refs/remotes/origin/HEAD", {
+    return execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD"], {
       encoding: "utf8",
     })
       .trim()
@@ -15,7 +15,7 @@ const defaultBaseRef = (() => {
 const baseRef = process.env.GITHUB_BASE_REF
   ? `origin/${process.env.GITHUB_BASE_REF}`
   : defaultBaseRef;
-const diff = execSync(`git diff --name-only ${baseRef}...HEAD`, {
+const diff = execFileSync("git", ["diff", "--name-only", `${baseRef}...HEAD`], {
   encoding: "utf8",
 })
   .split("\n")

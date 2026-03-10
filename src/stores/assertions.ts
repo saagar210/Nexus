@@ -1,3 +1,4 @@
+import { nanoid } from "nanoid";
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { useResponseStore } from "./response";
@@ -17,7 +18,7 @@ export interface AssertionOutcome {
 }
 
 function randomId(): string {
-  return `assert-${Math.random().toString(36).slice(2, 10)}`;
+  return `assert-${nanoid(8)}`;
 }
 
 export const useAssertionsStore = defineStore("assertions", () => {

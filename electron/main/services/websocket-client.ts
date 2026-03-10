@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { BrowserWindow } from "electron";
 import WebSocket from "ws";
 import type {
@@ -17,7 +18,7 @@ let currentState: WebSocketState = {
 };
 
 function nextEventId(): string {
-  return `ws-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return `ws-${randomUUID()}`;
 }
 
 function emitWebSocketEvent(

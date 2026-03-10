@@ -3,6 +3,7 @@ import {
   type IncomingMessage,
   type ServerResponse,
 } from "node:http";
+import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import type { BrowserWindow } from "electron";
 import type {
@@ -27,7 +28,7 @@ let currentState: MockServerState = {
 };
 
 function nextRequestId(): string {
-  return `mock-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return `mock-${randomUUID()}`;
 }
 
 function readRequestBody(request: IncomingMessage): Promise<string> {
